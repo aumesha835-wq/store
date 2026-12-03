@@ -5,160 +5,363 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Store</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body { background: #f3f4f6; color: #1f2937; padding-bottom: 60px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f4f4f4; color: #111; padding: 12px; }
+    header { background: #111; color: #fff; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 18px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; width: 100%; padding: 11px; margin-top: 6px; }
+    .btn-dark { background: #111; color: #fff; width: 100%; padding: 10px; margin-top: 6px; }
+    .btn-buy { background: #ff9900; color: #111; text-decoration: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; }
 
-    header {
-      background: #111827; color: #fff; padding: 15px 16px;
-      display: flex; justify-content: space-between; align-items: center;
-      position: sticky; top: 0; z-index: 100;
-    }
-    header h1 { font-size: 1.15rem; }
-    .admin-btn {
-      background: #2563eb; color: #fff; border: none;
-      padding: 7px 14px; border-radius: 6px; font-size: 0.85rem; font-weight: 600; cursor: pointer;
-    }
+    #adminBox { display: none; background: #fff; padding: 14px; border-radius: 8px; border: 2px solid #2563eb; margin-bottom: 12px; }
+    #adminBox input, #adminBox select { width: 100%; padding: 9px; margin: 5px 0 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
 
-    .container { max-width: 750px; margin: 0 auto; padding: 14px; }
+    #searchBox { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; margin-bottom: 10px; background: #fff; }
 
-    .search-box { display: flex; gap: 8px; margin-bottom: 12px; }
-    #searchInput {
-      flex: 1; padding: 11px 14px; border: 1px solid #d1d5db;
-      border-radius: 8px; font-size: 1rem; background: #fff; outline: none;
-    }
-    .search-btn {
-      background: #111827; color: #fff; border: none;
-      padding: 0 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
-    }
-
-    .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
-    .cat-btn {
-      background: #fff; border: 1px solid #d1d5db;
-      padding: 7px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; white-space: nowrap;
-    }
+    .cats { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .cat-btn { background: #fff; border: 1px solid #ccc; color: #111; }
     .cat-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
 
-    .product-list { display: flex; flex-direction: column; gap: 10px; }
-    .product-row {
-      background: #fff; border-radius: 10px; padding: 10px;
-      display: flex; align-items: center; gap: 12px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.07);
-    }
-    .product-row img {
-      width: 72px; height: 72px; object-fit: contain;
-      border-radius: 8px; border: 1px solid #eee; background: #fff; flex-shrink: 0;
-    }
-    .product-info { flex: 1; min-width: 0; }
-    .badge {
-      display: inline-block; background: #111827; color: #fff;
-      font-size: 0.72rem; font-weight: 700; padding: 2px 7px; border-radius: 4px;
-    }
-    .cat-tag { font-size: 0.75rem; color: #6b7280; margin-left: 6px; }
-    .product-name {
-      font-size: 0.95rem; font-weight: 600; color: #111827;
-      margin-top: 4px; line-height: 1.3; word-break: break-word;
-    }
-    .product-price {
-      font-size: 0.95rem; font-weight: 700; color: #15803d;
-      margin-top: 4px;
-    }
-    .buy-btn {
-      background: #ff9900; color: #111; font-weight: 700; text-decoration: none;
-      padding: 9px 13px; border-radius: 8px; font-size: 0.85rem; white-space: nowrap; flex-shrink: 0;
-    }
-
-    .admin-panel {
-      display: none; background: #fff; padding: 16px; border-radius: 12px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.12); margin-bottom: 16px; border: 2px solid #2563eb;
-    }
-    .admin-panel h2 { font-size: 1.05rem; margin-bottom: 12px; }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
-    .field input, .field select {
-      width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 0.95rem;
-    }
-    .upload-btn {
-      width: 100%; background: #16a34a; color: #fff; border: none; padding: 12px;
-      border-radius: 8px; font-size: 1rem; font-weight: 700; cursor: pointer; margin-bottom: 8px;
-    }
-    .copy-btn {
-      width: 100%; background: #111827; color: #fff; border: none; padding: 10px;
-      border-radius: 8px; font-size: 0.9rem; font-weight: 600; cursor: pointer;
-    }
-    .hint { font-size: 0.78rem; color: #4b5563; margin-top: 8px; line-height: 1.4; }
-    .msg { text-align: center; padding: 25px; color: #6b7280; }
+    .item { background: #fff; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .item img { width: 65px; height: 65px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; flex-shrink: 0; }
+    .info { flex: 1; min-width: 0; }
+    .code { background: #111; color: #fff; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+    .cat-lbl { font-size: 12px; color: #666; margin-left: 5px; }
+    .name { font-size: 15px; font-weight: bold; margin-top: 4px; word-wrap: break-word; }
+    .price { font-size: 15px; font-weight: bold; color: #15803d; margin-top: 3px; }
   </style>
 </head>
 <body>
 
   <header>
-    <h1>🛍️ Smart Store</h1>
-    <button class="admin-btn" onclick="openAdmin()">Admin</button>
+    <h1>My Store</h1>
+    <button class="btn-blue" id="adminToggleBtn">Admin</button>
   </header>
 
-  <div class="container">
-    <div class="admin-panel" id="adminPanel">
-      <h2>Add Product</h2>
-      <div class="field">
-        <label>Product Number</label>
-        <input type="text" id="pCode" placeholder="#1" />
-      </div>
-      <div class="field">
-        <label>Product Name</label>
-        <input type="text" id="pName" placeholder="Product ಹೆಸರು" />
-      </div>
-      <div class="field">
-        <label>Price (ಬೆಲೆ ಎಷ್ಟು - ₹)</label>
-        <input type="text" id="pPrice" placeholder="ಉದಾ: 499" />
-      </div>
-      <div class="field">
-        <label>Category</label>
-        <select id="pCategory">
-          <option value="Office">Office</option>
-          <option value="Gadgets">Gadgets</option>
-          <option value="Home">Home</option>
-          <option value="Electronics">Electronics</option>
-          <option value="Other">Other</option>
-        </select>
-      </div>
-      <div class="field">
-        <label>Photo (Link ಅಥವಾ Gallery Photo)</label>
-        <input type="text" id="pImage" placeholder="Photo URL ಅಥವಾ ಕೆಳಗೆ ಫೋಟೋ ಆರಿಸಿ" />
-        <input type="file" id="pFile" accept="image/*" style="margin-top:6px;" onchange="readFile(event)" />
-      </div>
-      <div class="field">
-        <label>Affiliate Link</label>
-        <input type="text" id="pLink" placeholder="https://..." />
-      </div>
-      <button class="upload-btn" onclick="addProduct()">Upload</button>
-      <button class="copy-btn" onclick="copyUpdatedHTML()">Copy Updated HTML (For GitHub)</button>
-      <p class="hint">
-        • <b>Upload</b> ಒತ್ತಿದ ತಕ್ಷಣ ಇಲ್ಲಿ ಲಿಸ್ಟ್‌ಗೆ ಬರುತ್ತದೆ.<br/>
-        • ಇತರರಿಗೂ ಲೈವ್ ಆಗಲು <b>Copy Updated HTML</b> ಒತ್ತಿ GitHub ನ <code>index.html</code> ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ Commit ಮಾಡಿದರೆ ಸಾಕು.
-      </p>
-    </div>
+  <div id="adminBox">
+    <h3>Add Product</h3>
+    <label>Number</label>
+    <input type="text" id="inpCode" placeholder="#1" />
 
-    <div class="search-box">
-      <input type="text" id="searchInput" placeholder="ಹೆಸರು ಅಥವಾ ನಂಬರ್ ಟೈಪ್ ಮಾಡಿ ಹುಡುಕಿ..." oninput="filterProducts()" />
-      <button class="search-btn" onclick="filterProducts()">Search</button>
-    </div>
+    <label>Name</label>
+    <input type="text" id="inpName" placeholder="Product Name" />
 
-    <div class="categories">
-      <button class="cat-btn active" onclick="selectCat('All', this)">All</button>
-      <button class="cat-btn" onclick="selectCat('Office', this)">Office</button>
-      <button class="cat-btn" onclick="selectCat('Gadgets', this)">Gadgets</button>
-      <button class="cat-btn" onclick="selectCat('Home', this)">Home</button>
-      <button class="cat-btn" onclick="selectCat('Electronics', this)">Electronics</button>
-      <button class="cat-btn" onclick="selectCat('Other', this)">Other</button>
-    </div>
+    <label>Price (₹)</label>
+    <input type="text" id="inpPrice" placeholder="499" />
 
-    <div class="product-list" id="productList"></div>
+    <label>Category</label>
+    <select id="inpCat">
+      <option value="Office">Office</option>
+      <option value="Gadgets">Gadgets</option>
+      <option value="Home">Home</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label>Photo (URL or File)</label>
+    <input type="text" id="inpImg" placeholder="https://... or choose file below" />
+    <input type="file" id="inpFile" accept="image/*" />
+
+    <label>Affiliate Link</label>
+    <input type="text" id="inpLink" placeholder="https://..." />
+
+    <button class="btn-green" id="uploadBtn">Upload</button>
+    <button class="btn-dark" id="copyBtn">Copy Code (For GitHub)</button>
   </div>
 
-  <!--PRODUCTS_JSON_START-->
-  <script id="product-data" type="application/json">
-    [
-      {
-        "code": "#1",
+  <input type="text" id="searchBox" placeholder="Search name or number..." />
 
-    
+  <div class="cats" id="catBar">
+    <button class="cat-btn active" data-cat="All">All</button>
+    <button class="cat-btn" data-cat="Office">Office</button>
+    <button class="cat-btn" data-cat="Gadgets">Gadgets</button>
+    <button class="cat-btn" data-cat="Home">Home</button>
+    <button class="cat-btn" data-cat="Other">Other</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script id="savedProducts" type="application/json">
+[
+  {
+    "code": "#1",
+    "name": "Sample Office Product",
+    "price": "₹499",
+    "category": "Office",
+    "image": "https://m.media-amazon.com/images/I/61+Q6Rh3OQL._SL1500_.jpg",
+    "link": "https://www.amazon.in/"
+  }
+]
+  </script>
+
+  <script>
+    const KEY = "store_products_permanent";
+    let activeCat = "All";
+
+    function loadData() {
+      const local = localStorage.getItem(KEY);
+      if (local) {
+        try { return JSON.parse(local); } catch (e) {}
+      }
+      try { return JSON.parse(document.getElementById("savedProducts").textContent); } catch (e) { return []; }
+    }
+
+    let items = loadData();
+
+    function saveData() {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    }
+
+    function fixPrice(p) {
+      const s = String(p || "").trim();
+      if (!s) return "";
+      return s.startsWith("₹") ? s : "₹" + s;
+    }
+
+    function showList() {
+      const q = document.getElementById("searchBox").value.toLowerCase().trim();
+      const filtered = items.filter(x => {
+        const cOk = activeCat === "All" || x.category === activeCat;
+        const sOk = !q || String(x.name).toLowerCase().includes(q) || String(x.code).toLowerCase().includes(q) || String(x.price || "").toLowerCase().includes(q);
+        return cOk && sOk;
+      });
+
+      const box = document.getElementById("list");
+      if (!filtered.length) {
+        box.innerHTML = "<p style='text-align:center;padding:20px;color:#666;'>No products found</p>";
+        return;
+      }
+
+      box.innerHTML = filtered.map(x => `
+        <div class="item">
+          <img src="${x.image}" alt="${x.name}" />
+          <div class="info">
+            <span class="code">${x.code}</span>
+            <span class="cat-lbl">${x.category}</span>
+            <div class="name">${x.name}</div>
+            <div class="price">${fixPrice(x.price)}</div>
+          </div>
+          <a class="btn-buy" href="${x.link}" target="_blank" rel="nofollow noopener">Buy Now</a>
+        </div>
+      `).join("");
+    }
+
+    document.getElementById("adminToggleBtn").addEventListener("click", function() {
+      const box = document.getElementById("adminBox");
+      if (box.style.display === "block") {
+        box.style.display = "none";
+        return;
+      }
+      const pw = prompt("Password:");
+      if (pw === "aumesha27") {
+        box.style.display = "block";
+      } else if (pw !== null) {
+        alert("Wrong password");
+      }
+    });
+
+    document.getElementById("inpFile").addEventListener("change", function(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          const c = document.createElement("canvas");
+          const max = 200;
+          let w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round(h * max / w); w = max; }
+          else if (h >= w && h > max) { w = Math.round(w * max / h); h = max; }
+          c.width = w; c.height = h;
+          c.getContext("2d").drawImage(img, 0, 0, w, h);
+          document.getElementById("inpImg").value = c.toDataURL("image/jpeg", 0.7);
+        };
+        img.src = ev.target.result;
+      };
+      r.readAsDataURL(f);
+    });
+
+    document.getElementById("uploadBtn").addEventListener("click", function() {
+      const code = document.getElementById("inpCode").value.trim();
+      const name = document.getElementById("inpName").value.trim();
+      const price = fixPrice(document.getElementById("inpPrice").value.trim());
+      const category = document.getElementById("inpCat").value;
+      const image = document.getElementById("inpImg").value.trim();
+      const link = document.getElementById("inpLink").value.trim();
+
+      if (!code || !name || !price || !image || !link) {
+        alert("Fill all fields");
+        return;
+      }
+
+      items.unshift({ code, name, price, category, image, link });
+      saveData();
+      showList();
+
+      document.getElementById("inpCode").value = "";
+      document.getElementById("inpName").value = "";
+      document.getElementById("inpPrice").value = "";
+      document.getElementById("inpImg").value = "";
+      document.getElementById("inpFile").value = "";
+      document.getElementById("inpLink").value = "";
+      alert("Added");
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", function() {
+      const clone = document.documentElement.cloneNode(true);
+      clone.querySelector("#savedProducts").textContent = "\n" + JSON.stringify(items, null, 2) + "\n";
+      clone.querySelector("#adminBox").style.display = "none";
+      const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+      navigator.clipboard.writeText(html).then(() => {
+        alert("Copied! Paste into GitHub index.html and commit.");
+      }).catch(() => {
+        alert("Copy failed");
+      });
+    });
+
+    document.getElementById("searchBox").addEventListener("input", showList);
+
+    document.querySelectorAll(".cat-btn").forEach(btn => {
+      btn.addEventListener("click", function() {
+        activeCat = this.getAttribute("data-cat");
+        document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
+        this.classList.add("active");
+        showList();
+      });
+    });
+
+    showList();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+    body { background: #f4f4f4; color: #111; padding: 12px; }
+    header { background: #111; color: #fff; padding: 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 18px; }
+    button { cursor: pointer; border: none; border-radius: 6px; padding: 8px 12px; font-weight: bold; }
+    .btn-blue { background: #2563eb; color: #fff; }
+    .btn-green { background: #16a34a; color: #fff; width: 100%; padding: 11px; margin-top: 6px; }
+    .btn-dark { background: #111; color: #fff; width: 100%; padding: 10px; margin-top: 6px; }
+    .btn-buy { background: #ff9900; color: #111; text-decoration: none; padding: 8px 12px; border-radius: 6px; font-weight: bold; font-size: 14px; }
+
+    #adminBox { display: none; background: #fff; padding: 14px; border-radius: 8px; border: 2px solid #2563eb; margin-bottom: 12px; }
+    #adminBox input, #adminBox select { width: 100%; padding: 9px; margin: 5px 0 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 15px; }
+
+    #searchBox { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 8px; font-size: 15px; margin-bottom: 10px; background: #fff; }
+
+    .cats { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 4px; }
+    .cat-btn { background: #fff; border: 1px solid #ccc; color: #111; }
+    .cat-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
+
+    .item { background: #fff; padding: 10px; border-radius: 8px; display: flex; align-items: center; gap: 10px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .item img { width: 65px; height: 65px; object-fit: contain; border: 1px solid #eee; border-radius: 6px; flex-shrink: 0; }
+    .info { flex: 1; min-width: 0; }
+    .code { background: #111; color: #fff; font-size: 12px; padding: 2px 6px; border-radius: 4px; }
+    .cat-lbl { font-size: 12px; color: #666; margin-left: 5px; }
+    .name { font-size: 15px; font-weight: bold; margin-top: 4px; word-wrap: break-word; }
+    .price { font-size: 15px; font-weight: bold; color: #15803d; margin-top: 3px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>My Store</h1>
+    <button class="btn-blue" id="adminToggleBtn">Admin</button>
+  </header>
+
+  <div id="adminBox">
+    <h3>Add Product</h3>
+    <label>Number</label>
+    <input type="text" id="inpCode" placeholder="#1" />
+
+    <label>Name</label>
+    <input type="text" id="inpName" placeholder="Product Name" />
+
+    <label>Price (₹)</label>
+    <input type="text" id="inpPrice" placeholder="499" />
+
+    <label>Category</label>
+    <select id="inpCat">
+      <option value="Office">Office</option>
+      <option value="Gadgets">Gadgets</option>
+      <option value="Home">Home</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <label>Photo (URL or File)</label>
+    <input type="text" id="inpImg" placeholder="https://... or choose file below" />
+    <input type="file" id="inpFile" accept="image/*" />
+
+    <label>Affiliate Link</label>
+    <input type="text" id="inpLink" placeholder="https://..." />
+
+    <button class="btn-green" id="uploadBtn">Upload</button>
+    <button class="btn-dark" id="copyBtn">Copy Code (For GitHub)</button>
+  </div>
+
+  <input type="text" id="searchBox" placeholder="Search name or number..." />
+
+  <div class="cats" id="catBar">
+    <button class="cat-btn active" data-cat="All">All</button>
+    <button class="cat-btn" data-cat="Office">Office</button>
+    <button class="cat-btn" data-cat="Gadgets">Gadgets</button>
+    <button class="cat-btn" data-cat="Home">Home</button>
+    <button class="cat-btn" data-cat="Other">Other</button>
+  </div>
+
+  <div id="list"></div>
+
+  <script id="savedProducts" type="application/json">
+[
+  {
+    "code": "#1",
+    "name": "Sample Office Product",
+    "price": "₹499",
+    "category": "Office",
+    "image": "https://m.media-amazon.com/images/I/61+Q6Rh3OQL._SL1500_.jpg",
+    "link": "https://www.amazon.in/"
+  }
+]
+  </script>
+
+  <script>
+    const KEY = "store_products_permanent";
+    let activeCat = "All";
+
+    function loadData() {
+      const local = localStorage.getItem(KEY);
+      if (local) {
+        try { return JSON.parse(local); } catch (e) {}
+      }
+      try { return JSON.parse(document.getElementById("savedProducts").textContent); } catch (e) { return []; }
+    }
+
+    let items = loadData();
+
+    function saveData() {
+      localStorage.setItem(KEY, JSON.stringify(items));
+    }
+
+    function fixPrice(p) {
+      const s = String(p || "").trim();
+      if (!s) return "";
+      return s.startsWith("₹") ? s : "₹" + s;
+    }
+
+    function showList() {
+      const q = document.getElementById("searchBox").value.toLowerCase().trim();
+      const filtered = items.filter(x => {
+        const cOk = activeCat === "All" || x.category === activeCat;
+        const sOk = !q || String(x.name).toLowerCase().includes(q) || String(x.code).toLowerCase().includes(q) || String(x.price || "").toLowerCase().includes(q);
+        return cOk && sOk;
+      });
+
+      const box = document.getElementById("list");
