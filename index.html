@@ -21,7 +21,6 @@
 
     .container { max-width: 750px; margin: 0 auto; padding: 14px; }
 
-    /* Search */
     .search-box { display: flex; gap: 8px; margin-bottom: 12px; }
     #searchInput {
       flex: 1; padding: 11px 14px; border: 1px solid #d1d5db;
@@ -32,7 +31,6 @@
       padding: 0 16px; border-radius: 8px; font-weight: 600; cursor: pointer;
     }
 
-    /* Categories */
     .categories { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 12px; }
     .cat-btn {
       background: #fff; border: 1px solid #d1d5db;
@@ -40,7 +38,6 @@
     }
     .cat-btn.active { background: #2563eb; color: #fff; border-color: #2563eb; }
 
-    /* Vertical List */
     .product-list { display: flex; flex-direction: column; gap: 10px; }
     .product-row {
       background: #fff; border-radius: 10px; padding: 10px;
@@ -70,7 +67,6 @@
       padding: 9px 13px; border-radius: 8px; font-size: 0.85rem; white-space: nowrap; flex-shrink: 0;
     }
 
-    /* Admin Panel */
     .admin-panel {
       display: none; background: #fff; padding: 16px; border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0,0,0,0.12); margin-bottom: 16px; border: 2px solid #2563eb;
@@ -101,7 +97,6 @@
   </header>
 
   <div class="container">
-    <!-- Admin Section -->
     <div class="admin-panel" id="adminPanel">
       <h2>Add Product</h2>
       <div class="field">
@@ -113,8 +108,8 @@
         <input type="text" id="pName" placeholder="Product ಹೆಸರು" />
       </div>
       <div class="field">
-        <label>Price (ಬೆಲೆ - ₹)</label>
-        <input type="text" id="pPrice" placeholder="ಉದಾ: 499 ಅಥವಾ ₹499" />
+        <label>Price (ಬೆಲೆ ಎಷ್ಟು - ₹)</label>
+        <input type="text" id="pPrice" placeholder="ಉದಾ: 499" />
       </div>
       <div class="field">
         <label>Category</label>
@@ -143,13 +138,11 @@
       </p>
     </div>
 
-    <!-- Search -->
     <div class="search-box">
       <input type="text" id="searchInput" placeholder="ಹೆಸರು ಅಥವಾ ನಂಬರ್ ಟೈಪ್ ಮಾಡಿ ಹುಡುಕಿ..." oninput="filterProducts()" />
       <button class="search-btn" onclick="filterProducts()">Search</button>
     </div>
 
-    <!-- Categories -->
     <div class="categories">
       <button class="cat-btn active" onclick="selectCat('All', this)">All</button>
       <button class="cat-btn" onclick="selectCat('Office', this)">Office</button>
@@ -159,164 +152,13 @@
       <button class="cat-btn" onclick="selectCat('Other', this)">Other</button>
     </div>
 
-    <!-- Product List -->
     <div class="product-list" id="productList"></div>
   </div>
 
+  <!--PRODUCTS_JSON_START-->
   <script id="product-data" type="application/json">
     [
       {
         "code": "#1",
-        "name": "Office Desk Stand Example",
-        "price": "₹599",
-        "category": "Office",
-        "image": "https://m.media-amazon.com/images/I/61+Q6Rh3OQL._SL1500_.jpg",
-        "link": "https://www.amazon.in/"
-      }
-    ]
-  </script>
 
-  <script>
-    const STORAGE_KEY = "my_store_products_v2";
-    let currentCat = "All";
-
-    function formatPrice(val) {
-      const clean = String(val || "").trim();
-      if (!clean) return "";
-      return clean.startsWith("₹") ? clean : "₹" + clean;
-    }
-
-    function getInitialProducts() {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) {
-        try { return JSON.parse(saved); } catch (e) {}
-      }
-      return JSON.parse(document.getElementById("product-data").textContent);
-    }
-
-    let products = getInitialProducts();
-
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(products));
-    }
-
-    function render(list) {
-      const box = document.getElementById("productList");
-      if (!list.length) {
-        box.innerHTML = "<div class='msg'>ಯಾವುದೇ ಪ್ರಾಡಕ್ಟ್ ಸಿಗಲಿಲ್ಲ.</div>";
-        return;
-      }
-      box.innerHTML = list.map(p => {
-        const shownPrice = formatPrice(p.price);
-        return `
-          <div class="product-row">
-            <img src="${p.image}" alt="${p.name}" loading="lazy" />
-            <div class="product-info">
-              <span class="badge">${p.code}</span>
-              <span class="cat-tag">${p.category}</span>
-              <div class="product-name">${p.name}</div>
-              ${shownPrice ? `<div class="product-price">${shownPrice}</div>` : ""}
-            </div>
-            <a href="${p.link}" target="_blank" rel="nofollow noopener" class="buy-btn">Buy Now</a>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function filterProducts() {
-      const q = document.getElementById("searchInput").value.toLowerCase().trim();
-      const filtered = products.filter(p => {
-        const catMatch = currentCat === "All" || p.category === currentCat;
-        const textMatch = !q || p.name.toLowerCase().includes(q) || p.code.toLowerCase().includes(q) || String(p.price || "").toLowerCase().includes(q);
-        return catMatch && textMatch;
-      });
-      render(filtered);
-    }
-
-    function selectCat(cat, btn) {
-      currentCat = cat;
-      document.querySelectorAll(".cat-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      filterProducts();
-    }
-
-    function openAdmin() {
-      const panel = document.getElementById("adminPanel");
-      if (panel.style.display === "block") {
-        panel.style.display = "none";
-        return;
-      }
-      const pass = prompt("Enter Password:");
-      if (pass === "aumesha27") {
-        panel.style.display = "block";
-      } else if (pass !== null) {
-        alert("ತಪ್ಪು ಪಾಸ್‌ವರ್ಡ್!");
-      }
-    }
-
-    function readFile(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const img = new Image();
-        img.onload = function() {
-          const canvas = document.createElement("canvas");
-          const maxDim = 220;
-          let w = img.width, h = img.height;
-          if (w > h && w > maxDim) { h *= maxDim / w; w = maxDim; }
-          else if (h >= w && h > maxDim) { w *= maxDim / h; h = maxDim; }
-          canvas.width = w; canvas.height = h;
-          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-          document.getElementById("pImage").value = canvas.toDataURL("image/jpeg", 0.7);
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function addProduct() {
-      const code = document.getElementById("pCode").value.trim();
-      const name = document.getElementById("pName").value.trim();
-      const price = formatPrice(document.getElementById("pPrice").value.trim());
-      const category = document.getElementById("pCategory").value;
-      const image = document.getElementById("pImage").value.trim();
-      const link = document.getElementById("pLink").value.trim();
-
-      if (!code || !name || !price || !image || !link) {
-        alert("ನಂಬರ್, ಹೆಸರು, ಬೆಲೆ, ಫೋಟೋ ಮತ್ತು ಲಿಂಕ್ — ಎಲ್ಲಾ ವಿವರಗಳನ್ನು ತುಂಬಿ!");
-        return;
-      }
-
-      products.unshift({ code, name, price, category, image, link });
-      saveLocal();
-      filterProducts();
-
-      document.getElementById("pCode").value = "";
-      document.getElementById("pName").value = "";
-      document.getElementById("pPrice").value = "";
-      document.getElementById("pImage").value = "";
-      document.getElementById("pFile").value = "";
-      document.getElementById("pLink").value = "";
-
-      alert("ಬೆಲೆಯೊಂದಿಗೆ ಪ್ರಾಡಕ್ಟ್ ಲಿಸ್ಟ್‌ಗೆ ಸೇರಿದೆ!");
-    }
-
-    function copyUpdatedHTML() {
-      const jsonStr = JSON.stringify(products, null, 2);
-      const clone = document.documentElement.cloneNode(true);
-      clone.querySelector("#product-data").textContent = "\n    " + jsonStr.split("\n").join("\n    ") + "\n  ";
-      clone.querySelector("#adminPanel").style.display = "none";
-      const fullHTML = "<!DOCTYPE html>\n" + clone.outerHTML;
-
-      navigator.clipboard.writeText(fullHTML).then(() => {
-        alert("Updated HTML ಕಾಪಿ ಆಗಿದೆ! ಈಗ GitHub ನ index.html ನಲ್ಲಿ ಪೇಸ್ಟ್ ಮಾಡಿ Commit ಮಾಡಿ.");
-      }).catch(() => {
-        alert("ಕಾಪಿ ಮಾಡಲು ಆಗಲಿಲ್ಲ, ಬ್ರೌಸರ್ ಅನುಮತಿ ಪರಿಶೀಲಿಸಿ.");
-      });
-    }
-
-    filterProducts();
-  </script>
-</body>
-</html>
+    
